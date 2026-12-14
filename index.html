@@ -122,9 +122,21 @@
           <img id="landingImage" src="assets/images/landing-image.jpg" alt="landing page visual" class="w-auto h-full object-contain grayscale hover:grayscale-0 transition-all duration-300 cursor-pointer" style="max-width: 100%; max-height: 100%;" />
         </div>
         <div class="flex justify-center gap-4 sm:gap-[2vw] items-center flex-shrink-0">
-          <a href="mailto:daehuih@gmail.com" aria-label="Email" class="hover:text-supreme transition-colors duration-300">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M1.5 4.75A2.25 2.25 0 0 1 3.75 2.5h16.5A2.25 2.25 0 0 1 22.5 4.75v14.5a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 19.25V4.75Zm1.5 0v.637l9 6.188 9-6.188V4.75a.75.75 0 0 0-.75-.75H3.75a.75.75 0 0 0-.75.75Zm0 2.86v11.64c0 .414.336.75.75.75h16.5a.75.75 0 0 0 .75-.75V7.61l-8.41 5.78a.75.75 0 0 1-.84 0L3 7.61Z"/></svg>
-          </a>
+          <span class="relative inline-flex">
+            <button type="button" id="emailToggle" aria-label="Email" aria-haspopup="dialog" aria-expanded="false" aria-controls="emailPopover" class="hover:text-supreme transition-colors duration-300">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M1.5 4.75A2.25 2.25 0 0 1 3.75 2.5h16.5A2.25 2.25 0 0 1 22.5 4.75v14.5a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 19.25V4.75Zm1.5 0v.637l9 6.188 9-6.188V4.75a.75.75 0 0 0-.75-.75H3.75a.75.75 0 0 0-.75.75Zm0 2.86v11.64c0 .414.336.75.75.75h16.5a.75.75 0 0 0 .75-.75V7.61l-8.41 5.78a.75.75 0 0 1-.84 0L3 7.61Z"/></svg>
+            </button>
+            <!-- Small popover with the email address; opens above the icon -->
+            <span id="emailPopover" role="dialog" aria-label="Email address" class="hidden absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-20 whitespace-nowrap bg-white border border-gray-200 rounded-lg shadow-md px-3 py-2 flex items-center gap-3 text-xs font-mono">
+              <a href="mailto:daehuih@gmail.com" class="hover:text-supreme">daehuih@gmail.com</a>
+              <button type="button" id="emailCopy" aria-label="Copy email address" title="Copy" class="text-gray-500 hover:text-supreme transition-colors duration-300">
+                <!-- Copy icon (shown by default) -->
+                <svg id="emailCopyIcon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" class="w-4 h-4"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+                <!-- Check icon (shown briefly after copying) -->
+                <svg id="emailCheckIcon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" class="w-4 h-4 hidden text-supreme"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+            </span>
+          </span>
           <a href="https://github.com/dae-han" target="_blank" aria-label="GitHub" class="hover:text-supreme transition-colors duration-300">
             <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path fill-rule="evenodd" d="M12 2C6.476 2 2 6.59 2 12.253c0 4.532 2.865 8.369 6.839 9.727.5.096.683-.223.683-.495 0-.244-.009-.892-.014-1.751-2.782.617-3.37-1.37-3.37-1.37-.455-1.175-1.11-1.488-1.11-1.488-.908-.636.07-.623.07-.623 1.004.072 1.531 1.058 1.531 1.058.892 1.566 2.341 1.114 2.91.852.092-.662.35-1.114.637-1.37-2.221-.259-4.555-1.145-4.555-5.095 0-1.125.387-2.045 1.022-2.767-.103-.26-.443-1.305.097-2.72 0 0 .836-.274 2.74 1.057A9.29 9.29 0 0 1 12 7.5c.849.004 1.704.116 2.503.34 1.903-1.331 2.738-1.057 2.738-1.057.542 1.415.202 2.46.1 2.72.637.722 1.02 1.642 1.02 2.767 0 3.96-2.338 4.833-4.566 5.087.358.317.678.94.678 1.895 0 1.367-.013 2.471-.013 2.807 0 .274.18.595.688.494C19.139 20.62 22 16.785 22 12.253 22 6.59 17.523 2 12 2Z" clip-rule="evenodd"/></svg>
           </a>
@@ -155,7 +167,68 @@
     <section id="contact" class="hidden"></section>
 
     <script>
-      document.getElementById('year')?.textContent = new Date().getFullYear();
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Email popover: show the address in a small box instead of relying on a mail app
+      (function() {
+        const toggle = document.getElementById('emailToggle');
+        const popover = document.getElementById('emailPopover');
+        const copyBtn = document.getElementById('emailCopy');
+        const copyIcon = document.getElementById('emailCopyIcon');
+        const checkIcon = document.getElementById('emailCheckIcon');
+        if (!toggle || !popover || !copyBtn || !copyIcon || !checkIcon) return;
+        const email = 'daehuih@gmail.com';
+        let resetTimer = null;
+
+        // Switch between the copy icon and the "copied" check icon
+        function showCopied(copied) {
+          copyIcon.classList.toggle('hidden', copied);
+          checkIcon.classList.toggle('hidden', !copied);
+          copyBtn.setAttribute('aria-label', copied ? 'Email address copied' : 'Copy email address');
+          copyBtn.title = copied ? 'Copied!' : 'Copy';
+        }
+
+        function setOpen(open) {
+          popover.classList.toggle('hidden', !open);
+          toggle.setAttribute('aria-expanded', String(open));
+          if (!open) {
+            clearTimeout(resetTimer);
+            showCopied(false);
+          }
+        }
+
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(popover.classList.contains('hidden'));
+        });
+
+        copyBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(email);
+          } catch (err) {
+            // Fallback for browsers without the async clipboard API
+            const ta = document.createElement('textarea');
+            ta.value = email;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showCopied(true);
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => showCopied(false), 1500);
+        });
+
+        // Close on outside click or Escape
+        document.addEventListener('click', (e) => {
+          if (!popover.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setOpen(false);
+        });
+      })();
       
       // Sync animations across page loads
       (function() {
