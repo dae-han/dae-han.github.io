@@ -114,7 +114,8 @@
       .image-dot.active {
         background-color: #000000;
       }
-      #projectImage {
+      #projectImage,
+      #projectVideo {
         transition: opacity 0.5s ease-in-out;
       }
     </style>
@@ -179,6 +180,7 @@
                 <div class="relative w-full h-[400px] sm:h-[500px] flex flex-col flex-shrink-0">
                   <div class="flex-1 flex items-start justify-start min-h-0 overflow-hidden relative">
                     <img id="projectImage" src="" alt="Project image" class="w-full h-full object-contain object-top">
+                    <video id="projectVideo" class="hidden w-full h-full object-contain object-top" muted playsinline preload="metadata"></video>
                   </div>
                 </div>
               </div>
@@ -227,7 +229,7 @@
       const projects = [
         {
           title: 'NYC Homeless Shelter Demand Forecast',
-          date: '11/04/2025',
+          date: '12/12/2019',
           description: 'Forecasted future shelter occupancy in New York City using open datasets, feature engineering, and time series modeling. Built predictive models to help city planners allocate resources more effectively.',
           repo: 'https://github.com/dae-han/Homeless_Shelter_Demand_Prediction',
           images: [
@@ -238,38 +240,64 @@
             {
               src: '../assets/images/nyc_homeless_shelter_project_2.png',
               alt: 'NYC Homeless Shelter Project - Analysis'
+            },
+            {
+              src: '../assets/images/nyc_homeless_shelter_project_3.png',
+              alt: 'NYC Homeless Shelter Project - Dash app opening page'
+            },
+            {
+              src: '../assets/images/nyc_homeless_shelter_project_4.png',
+              alt: 'NYC Homeless Shelter Project - 45-week forecast in the Dash app'
+            },
+            {
+              src: '../assets/images/nyc_homeless_shelter_project_5.png',
+              alt: 'NYC Homeless Shelter Project - Demographic breakdowns'
             }
           ]
         },
         {
           title: 'Disaster Tweet Map',
-          date: '11/04/2025',
+          date: '11/13/2019',
           description: 'Built a real-time web app to identify and visualize tweets about natural disasters using NLP and geolocation data. Processes thousands of tweets to provide real-time disaster awareness.',
           repo: 'https://github.com/dae-han/disaster_tweet_map',
           images: [
             {
-              src: 'assets/disaster_tweet_map_project.png',
+              type: 'video',
+              src: '../assets/images/disaster_tweet_map_demo.mp4',
+              poster: '../assets/images/disaster_tweet_map_demo_poster.jpg',
+              alt: 'Disaster Tweet Map - Demo'
+            },
+            {
+              src: '../assets/images/disaster_tweet_map_project.png',
               alt: 'Disaster Tweet Map'
             }
           ]
         },
         {
           title: 'Apple Music vs. Spotify: User Insights',
-          date: '11/04/2025',
+          date: '03/18/2019',
           description: 'Performed text classification on Reddit posts to uncover user sentiment and market insights between Apple Music and Spotify. Analyzed thousands of posts to identify key user preferences and pain points.',
           repo: 'https://github.com/dae-han/reddit_classification',
           images: [
             {
-              src: 'assets/music_user_project.png',
-              alt: 'Music User Insights'
+              src: '../assets/images/music_user_project.jpg',
+              alt: 'Apple Music vs. Spotify'
             },
             {
-              src: 'assets/music_user_project_2.png',
-              alt: 'Music User Insights - Sentiment Analysis'
+              src: '../assets/images/music_user_project_2.png',
+              alt: 'Music User Insights - Classifier AUC ROC score of 0.934'
             },
             {
-              src: 'assets/music_user_project_3.png',
-              alt: 'Music User Insights - Comparison'
+              src: '../assets/images/music_user_project_3.png',
+              alt: 'Music User Insights - Posts about technical issues'
+            },
+            {
+              src: '../assets/images/music_user_project_4.png',
+              alt: 'Music User Insights - Posts about genres of music'
+            },
+            {
+              src: '../assets/images/music_user_project_5.png',
+              alt: 'Music User Insights - Genre differences between subreddits'
             }
           ]
         }
@@ -458,24 +486,61 @@
 
         const image = project.images[currentImageIndex];
         const imgElement = document.getElementById('projectImage');
-        
-        // Fade out
+        const videoElement = document.getElementById('projectVideo');
+        const isVideo = image.type === 'video';
+
+        // Fade out both media elements
         imgElement.style.opacity = '0';
-        
-        // Change image after fade out
+        videoElement.style.opacity = '0';
+
+        // Swap media after fade out
         setTimeout(() => {
-          imgElement.src = image.src;
-          imgElement.alt = image.alt;
-          
-          // Wait for image to load before fading in
-          if (imgElement.complete) {
-            imgElement.style.opacity = '1';
+          if (isVideo) {
+            imgElement.classList.add('hidden');
+            videoElement.classList.remove('hidden');
+            videoElement.poster = image.poster || '';
+            videoElement.setAttribute('aria-label', image.alt);
+            // Loop when the video is the only item; otherwise advance when it ends
+            videoElement.loop = project.images.length === 1;
+            if (videoElement.getAttribute('src') !== image.src) {
+              videoElement.src = image.src;
+            }
+            videoElement.currentTime = 0;
+            videoElement.style.opacity = '1';
+            // Muted autoplay is allowed by browsers; ignore rejections (e.g. low-power mode)
+            videoElement.play().catch(() => {});
           } else {
-            imgElement.onload = () => {
+            videoElement.pause();
+            videoElement.classList.add('hidden');
+            imgElement.classList.remove('hidden');
+            imgElement.src = image.src;
+            imgElement.alt = image.alt;
+
+            // Wait for image to load before fading in
+            if (imgElement.complete) {
               imgElement.style.opacity = '1';
-            };
+            } else {
+              imgElement.onload = () => {
+                imgElement.style.opacity = '1';
+              };
+            }
           }
         }, 250); // Half of transition duration
+      }
+
+      // When a video finishes, move on to the next item and resume the slideshow
+      document.getElementById('projectVideo').addEventListener('ended', () => {
+        const project = projects[currentProjectIndex];
+        if (!project || !project.images || project.images.length <= 1) return;
+        nextImage();
+        startSlideshow();
+      });
+
+      // True when the currently selected item is a video
+      function isCurrentItemVideo() {
+        const project = projects[currentProjectIndex];
+        const item = project && project.images && project.images[currentImageIndex];
+        return !!item && item.type === 'video';
       }
 
       // Auto-advance to next image
@@ -490,6 +555,8 @@
         }
         updateImage();
         updateDots();
+        // Videos drive their own timing via the 'ended' event
+        if (isCurrentItemVideo()) stopSlideshow();
       }
 
       // Start auto-slideshow
@@ -499,7 +566,7 @@
         const imgElement = document.getElementById('projectImage');
         
         // Only start slideshow if there are multiple images and image element exists
-        if (project && project.images && project.images.length > 1 && imgElement) {
+        if (project && project.images && project.images.length > 1 && imgElement && !isCurrentItemVideo()) {
           slideshowTimer = setInterval(() => {
             nextImage();
           }, SLIDESHOW_INTERVAL);
